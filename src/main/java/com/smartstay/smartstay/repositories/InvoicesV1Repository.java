@@ -199,7 +199,10 @@ public interface InvoicesV1Repository extends JpaRepository<InvoicesV1, String> 
             SELECT * FROM invoicesv1 WHERE customer_id=:customerId AND hostel_id=:hostelId AND DATE(invoice_start_date) >= DATE(:startDate)
              AND  (invoice_type='RENT' OR invoice_type='REASSIGN_RENT') AND is_cancelled=false
             """, nativeQuery = true)
-    List<InvoicesV1> findAllCurrentMonthInvoices(@Param("customerId") String customerId, @Param("hostelId") String hostelId, @Param("startDate") Date startDate);
+    List<InvoicesV1> findAllCurrentMonthInvoices(@Param("customerId") String customerId,
+                                                 @Param("hostelId") String hostelId,
+                                                 @Param("startDate") Date startDate
+    );
 
     @Query("""
             SELECT i FROM InvoicesV1 i WHERE i.hostelId=:hostelId AND i.customerId=:customerId AND 
@@ -456,6 +459,8 @@ public interface InvoicesV1Repository extends JpaRepository<InvoicesV1, String> 
             """)
     List<InvoicesV1> findUnpaidOtherInvoices(String customerId);
 
+    List<InvoicesV1> findAllByCustomerIdAndInvoiceTypeInAndIsCancelledFalse(String customerId, Set<String> invoiceTypes);
+
     @Query("""
             SELECT i FROM InvoicesV1 i WHERE i.hostelId=:hostelId AND i.customerId=:customerId AND i.invoiceType IN (:invoiceTypes) 
             AND i.isCancelled=false AND i.balanceAmount > 0
@@ -523,8 +528,11 @@ public interface InvoicesV1Repository extends JpaRepository<InvoicesV1, String> 
     List<InvoicesV1> findPendingByHostelIdAndCustomerId(String hostelId, String customerId);
 
     @Query("""
-            SELECT i FROM InvoicesV1 i WHERE i.customerId=:customerId AND i.invoiceType IN ('RENT', 'REASSIGN_RENT', 'ADVANCE', 'OTHER', 'ADDITIONAL_ADVANCE') AND 
-            i.paymentStatus IN ('PENDING', 'PARTIAL_PAYMENT') AND i.isCancelled=false
+            SELECT i FROM InvoicesV1 i
+            WHERE i.customerId = :customerId
+                AND i.invoiceType IN ('RENT', 'REASSIGN_RENT', 'ADVANCE', 'OTHER', 'ADDITIONAL_ADVANCE', 'EB')
+                AND i.paymentStatus IN ('PENDING', 'PARTIAL_PAYMENT')
+                AND i.isCancelled = false
             """)
     List<InvoicesV1> findUnpaidInvoices(String customerId);
 
