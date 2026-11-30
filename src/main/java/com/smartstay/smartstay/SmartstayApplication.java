@@ -11,6 +11,7 @@ import com.smartstay.smartstay.ennum.*;
 import com.smartstay.smartstay.ennum.PaymentStatus;
 import com.smartstay.smartstay.payloads.expense.Expense;
 import com.smartstay.smartstay.repositories.*;
+import com.smartstay.smartstay.responses.discount.InvoiceDiscount;
 import com.smartstay.smartstay.util.NameUtils;
 import com.smartstay.smartstay.util.Utils;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
@@ -69,6 +70,29 @@ public class SmartstayApplication {
 //                    .toList();
 //
 //            invoicesV1Repository.saveAll(newInvoices);
+//        };
+//    }
+
+//    @Bean
+//    CommandLineRunner findDiscountedInvoices(InvoicesV1Repository invoicesV1Repository, InvoiceDiscountRepository invoiceDiscountRepository) {
+//        return args -> {
+//            Calendar calendar = Calendar.getInstance();
+//            calendar.setTime(new Date());
+//            calendar.set(Calendar.DAY_OF_MONTH, 23);
+//            List<InvoicesV1> listInvoices = invoicesV1Repository.findDiscountedInvoiceBasedOnDate("21500f64-6299-48f6-a2cf-29803c9f2b54", calendar.getTime());
+//            if (listInvoices != null) {
+//                List<String> discountedInvoiceIds = listInvoices.stream().map(InvoicesV1::getInvoiceId).toList();
+//                if (!discountedInvoiceIds.isEmpty()) {
+//                    List<InvoiceDiscounts> discountedInvoices = invoiceDiscountRepository.findDiscountedInvoices(discountedInvoiceIds);
+//                    if (discountedInvoices != null && !discountedInvoices.isEmpty()) {
+//                        List<InvoicesV1> newInvoices = listInvoices
+//                                .stream()
+//                                .map(i -> {
+//
+//                                })
+//                    }
+//                }
+//            }
 //        };
 //    }
 }

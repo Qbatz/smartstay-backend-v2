@@ -32,4 +32,9 @@ public interface InvoiceDiscountRepository extends JpaRepository<InvoiceDiscount
             SELECT i FROM InvoiceDiscounts i WHERE i.isActive=true
             """)
     List<InvoiceDiscounts> findActiveInvoices();
+
+    @Query("""
+        SELECT ids FROM InvoiceDiscounts ids WHERE ids.invoiceId IN (:invoiceIds)
+        """)
+    List<InvoiceDiscounts> findDiscountedInvoices(List<String> invoiceIds);
 }

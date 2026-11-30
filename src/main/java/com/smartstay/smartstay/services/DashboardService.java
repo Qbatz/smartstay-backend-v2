@@ -176,6 +176,7 @@ public class DashboardService {
 
     private Occupancy buildOccupancy(String hostelId) {
         List<Beds> listBeds = bedsService.getBedsByHostelId(hostelId);
+
         Map<Integer, BookingsV1> latestBookingMap = getLatestBookingsMap(hostelId);
 
         int totalBeds = listBeds.size();

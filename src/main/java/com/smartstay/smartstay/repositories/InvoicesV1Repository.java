@@ -654,4 +654,10 @@ public interface InvoicesV1Repository extends JpaRepository<InvoicesV1, String> 
                                                        @Param("maxPaidAmount") Double maxPaidAmount,
                                                        @Param("minOutstandingAmount") Double minOutstandingAmount,
                                                        @Param("maxOutstandingAmount") Double maxOutstandingAmount);
+
+    @Query("""
+        SELECT i FROM InvoicesV1 i WHERE i.hostelId = :hostelId and DATE(i.createdAt) <= DATE(:createdAt) 
+        AND i.isDiscounted=true
+        """)
+    List<InvoicesV1> findDiscountedInvoiceBasedOnDate(String hostelId, Date createdAt);
 }

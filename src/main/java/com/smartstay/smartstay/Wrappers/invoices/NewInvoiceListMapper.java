@@ -84,11 +84,14 @@ public class NewInvoiceListMapper implements Function<InvoicesV1, InvoicesList> 
         }
 
         if (invoicesV1.isDiscounted()) {
+            if (invoicesV1.getInvoiceId().equalsIgnoreCase("15b0b128-a82c-4eaf-9a94-4447be94bd09")) {
+                System.out.println("condition true");
+            }
             if (invoicesV1.getTotalAmount() != null) {
                 if (invoicesV1.getTotalAmount() < 0) {
-                    dueAmount = invoicesV1.getTotalAmount() + paidAmount + discountAmount;
+                    dueAmount = invoicesV1.getTotalAmount() + paidAmount;
                 } else {
-                    dueAmount = invoicesV1.getTotalAmount() - paidAmount - discountAmount;
+                    dueAmount = invoicesV1.getTotalAmount() - paidAmount;
                 }
             }
 
@@ -230,7 +233,7 @@ public class NewInvoiceListMapper implements Function<InvoicesV1, InvoicesList> 
                 }
                 if (ids.getDiscountAmount() != null) {
                     discountAmount = Utils.roundOffWithTwoDigit(ids.getDiscountAmount());
-                    dueAmount = dueAmount - discountAmount;
+//                    dueAmount = dueAmount - discountAmount;
                 }
             }
         }
