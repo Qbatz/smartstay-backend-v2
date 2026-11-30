@@ -11,20 +11,17 @@ import com.smartstay.smartstay.dto.expenses.ExpensesCategory;
 import com.smartstay.smartstay.dto.expenses.ExpenseSummaryView;
 import com.smartstay.smartstay.dto.hostel.BillingDates;
 import com.smartstay.smartstay.ennum.*;
-import com.smartstay.smartstay.ennum.PaymentStatus;
 import com.smartstay.smartstay.payloads.expense.AddUnit;
 import com.smartstay.smartstay.payloads.expense.Expense;
 import com.smartstay.smartstay.payloads.expense.ExpenseItemPayload;
 import com.smartstay.smartstay.payloads.expense.RecordExpensePayment;
 import com.smartstay.smartstay.payloads.expense.SettleExpensePayment;
-import com.smartstay.smartstay.payloads.expense.SettleVendorExpense;
 import com.smartstay.smartstay.payloads.expense.SettleVendorPayment;
 import com.smartstay.smartstay.payloads.expense.UpdateExpense;
 import com.smartstay.smartstay.repositories.ExpenseItemRepository;
 import com.smartstay.smartstay.repositories.ExpensePaymentRepository;
 import com.smartstay.smartstay.repositories.ExpensesRepository;
 import com.smartstay.smartstay.repositories.UnitsRepository;
-import com.smartstay.smartstay.repositories.VendorRepository;
 import com.smartstay.smartstay.responses.expenses.ExpenseDetailItem;
 import com.smartstay.smartstay.responses.expenses.ExpenseDetailPayment;
 import com.smartstay.smartstay.responses.expenses.ExpenseDetailResponse;
@@ -35,15 +32,11 @@ import com.smartstay.smartstay.responses.expenses.ExpenseSummary;
 import com.smartstay.smartstay.responses.expenses.ExpensesMobileResponse;
 import com.smartstay.smartstay.responses.expenses.ExpensesWebResponse;
 import com.smartstay.smartstay.responses.expenses.UnitResponse;
-import com.smartstay.smartstay.responses.vendor.VendorExpenseSummary;
-import com.smartstay.smartstay.responses.vendor.VendorInitialize;
 import com.smartstay.smartstay.responses.vendor.VendorInitializeResponse;
-import com.smartstay.smartstay.responses.Reports.TenantRegisterResponse;
 import com.smartstay.smartstay.responses.banking.DebitsBank;
 import com.smartstay.smartstay.responses.expenses.ExpenseList;
 import com.smartstay.smartstay.responses.expenses.InitializeExpenses;
 import com.smartstay.smartstay.responses.expenseForReport.ExpenseReportResponse;
-import com.smartstay.smartstay.dto.expenses.ExpenseSummaryProjection;
 import com.smartstay.smartstay.util.AddressUtils;
 import com.smartstay.smartstay.util.FilterKeywords;
 import com.smartstay.smartstay.util.NameUtils;
@@ -56,7 +49,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -66,6 +58,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class ExpenseService {
+
     @Autowired
     private Authentication authentication;
     @Autowired
@@ -86,33 +79,22 @@ public class ExpenseService {
     private BankTransactionService bankTransactionService;
     @Autowired
     private HostelService hostelService;
-
     @Autowired
     private SubscriptionService subscriptionService;
-
     @Autowired
     private UnitsRepository unitsRepository;
-
     @Autowired
     private ExpenseItemRepository expenseItemRepository;
-
     @Autowired
     private ExpensePaymentRepository expensePaymentRepository;
-
-//    @Autowired
-//    private VendorRepository vendorRepository;
     @Autowired
     private VendorService vendorService;
-
     @Autowired
     private VendorFinancialService vendorFinancialService;
-
     @Autowired
     private TableColumnService columnService;
-
     @Value("${expense.payment.max-images:5}")
     private int maxPaymentImages;
-
     @Autowired
     private UploadFileToS3 uploadToS3;
 
@@ -2139,5 +2121,13 @@ public class ExpenseService {
             return new ResponseEntity<>(Utils.TRY_AGAIN, HttpStatus.BAD_REQUEST);
         }
 
+    }
+
+    public boolean existsByHostelIdAndCategoryId(String hostelId, Long catId) {
+        return expensesRepository.existsByHostelIdAndCategoryId(hostelId, catId);
+    }
+
+    public boolean existsByHostelIdAndSubCategoryId(String hostelId, Long subCatId) {
+        return expensesRepository.existsByHostelIdAndSubCategoryId(hostelId, subCatId);
     }
 }

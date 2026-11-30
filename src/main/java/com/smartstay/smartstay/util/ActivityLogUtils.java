@@ -189,6 +189,9 @@ public class ActivityLogUtils {
         else if (operationType.equalsIgnoreCase(ActivitySourceType.UPDATE.name())) {
             return "Updated expense subcategory";
         }
+        else if (operationType.equalsIgnoreCase(ActivitySourceType.DELETE.name())) {
+            return "Deleted expense subcategory";
+        }
         return null;
     }
 
@@ -199,6 +202,9 @@ public class ActivityLogUtils {
         }
         else if (operationName.equalsIgnoreCase(ActivitySourceType.UPDATE.name())) {
             return "Updated expense category";
+        }
+        else if (operationName.equalsIgnoreCase(ActivitySourceType.DELETE.name())) {
+            return "Deleted expense category";
         }
         return null;
     }
