@@ -73,31 +73,32 @@ public interface InvoicesV1Repository extends JpaRepository<InvoicesV1, String> 
             ORDER BY i.invoiceStartDate DESC
             """)
     List<InvoicesV1> findAllInvoicesByHostelId(@Param("hostelId") String hostelId,@Param("startDate") Date startDate, @Param("endDate") Date endDate, @Param("types") List<String> types, @Param("createdBy") List<String> createdBy, @Param("mode") List<String> mode, @Param("paymentStatus") List<String> paymentStatus, @Param("userId") List<String> userId, @Param("searchKey") String searchKey, @Param("isCancelled") Boolean isCancelled);
+
     @Query(value = """
-            SELECT i FROM InvoicesV1 i WHERE hostelId=:hostelId 
+            SELECT i FROM InvoicesV1 i WHERE hostelId=:hostelId
             AND (:endDate IS NULL OR DATE(i.invoiceStartDate) <= DATE(:endDate))
-            AND (:startDate IS NULL OR DATE(i.invoiceEndDate) >= DATE(:startDate)) 
-            AND (:customerIds IS NULL OR i.customerId IN (:customerIds)) 
-            AND i.invoiceType in (:types) AND (:createdBy IS NULL OR i.createdBy in (:createdBy)) 
-            AND (:mode IS NULL OR i.invoiceMode in (:mode)) 
-            AND (:paymentStatus IS NULL OR i.paymentStatus in (:paymentStatus)) 
-            AND (:minPaidAmount IS NULL OR i.paidAmount >= :minPaidAmount)  
-            AND (:maxPaidAmount IS NULL OR i.paidAmount <= :maxPaidAmount) 
-            AND (:minOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) >= :minOutstandingAmount)  
-            AND (:maxOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) <= :maxOutstandingAmount) 
+            AND (:startDate IS NULL OR DATE(i.invoiceStartDate) >= DATE(:startDate))
+            AND (:customerIds IS NULL OR i.customerId IN (:customerIds))
+            AND i.invoiceType in (:types) AND (:createdBy IS NULL OR i.createdBy in (:createdBy))
+            AND (:mode IS NULL OR i.invoiceMode in (:mode))
+            AND (:paymentStatus IS NULL OR i.paymentStatus in (:paymentStatus))
+            AND (:minPaidAmount IS NULL OR i.paidAmount >= :minPaidAmount)
+            AND (:maxPaidAmount IS NULL OR i.paidAmount <= :maxPaidAmount)
+            AND (:minOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) >= :minOutstandingAmount)
+            AND (:maxOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) <= :maxOutstandingAmount)
             ORDER BY i.invoiceStartDate DESC
             """, countQuery = """
-                SELECT COUNT(DISTINCT i.invoiceId) FROM InvoicesV1 i WHERE hostelId=:hostelId 
+            SELECT COUNT(DISTINCT i.invoiceId) FROM InvoicesV1 i WHERE hostelId=:hostelId
             AND (:endDate IS NULL OR DATE(i.invoiceStartDate) <= DATE(:endDate))
-            AND (:startDate IS NULL OR DATE(i.invoiceEndDate) >= DATE(:startDate)) 
-            AND (:customerIds IS NULL OR i.customerId IN (:customerIds)) 
-            AND i.invoiceType in (:types) AND (:createdBy IS NULL OR i.createdBy in (:createdBy)) 
-            AND (:mode IS NULL OR i.invoiceMode in (:mode)) 
-            AND (:paymentStatus IS NULL OR i.paymentStatus in (:paymentStatus))  
-            AND (:minPaidAmount IS NULL OR i.paidAmount >= :minPaidAmount) 
-            AND (:maxPaidAmount IS NULL OR i.paidAmount <= :maxPaidAmount) 
-            AND (:minOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) >= :minOutstandingAmount)  
-            AND (:maxOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) <= :maxOutstandingAmount) 
+            AND (:startDate IS NULL OR DATE(i.invoiceStartDate) >= DATE(:startDate))
+            AND (:customerIds IS NULL OR i.customerId IN (:customerIds))
+            AND i.invoiceType in (:types) AND (:createdBy IS NULL OR i.createdBy in (:createdBy))
+            AND (:mode IS NULL OR i.invoiceMode in (:mode))
+            AND (:paymentStatus IS NULL OR i.paymentStatus in (:paymentStatus))
+            AND (:minPaidAmount IS NULL OR i.paidAmount >= :minPaidAmount)
+            AND (:maxPaidAmount IS NULL OR i.paidAmount <= :maxPaidAmount)
+            AND (:minOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) >= :minOutstandingAmount)
+            AND (:maxOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) <= :maxOutstandingAmount)
             ORDER BY i.invoiceStartDate DESC
             """)
     Page<InvoicesV1> findAllInvoicesByHostelIdForHostelId(@Param("hostelId") String hostelId, @Param("startDate") Date startDate, @Param("endDate") Date endDate, @Param("customerIds") List<String> customerIds, @Param("types") List<String> types, @Param("createdBy") List<String> createdBy, @Param("mode") List<String> mode, @Param("paymentStatus") List<String> paymentStatus, Double minPaidAmount, Double maxPaidAmount, Double minOutstandingAmount, Double maxOutstandingAmount, Pageable pageable);
@@ -259,22 +260,34 @@ public interface InvoicesV1Repository extends JpaRepository<InvoicesV1, String> 
 
     @Query("""
             SELECT i FROM InvoicesV1 i
-            WHERE i.hostelId = :hostelId 
-            AND i.invoiceType != 'SETTLEMENT' 
-            AND (:startDate IS NULL OR DATE(i.invoiceStartDate) >= DATE(:startDate)) 
-            AND (:customerIds IS NULL OR i.customerId IN :customerIds)  
-            AND (:endDate IS NULL OR DATE(i.invoiceStartDate) <= DATE(:endDate)) 
-            AND (:paymentStatus IS NULL OR i.paymentStatus in (:paymentStatus)) 
-            AND (:invoiceModes IS NULL OR i.invoiceMode IN :invoiceModes) 
-            AND (:invoiceTypes IS NULL OR i.invoiceType IN :invoiceTypes) 
-            AND (:createdBy IS NULL OR i.createdBy IN :createdBy) 
-            AND (:minPaidAmount IS NULL OR i.paidAmount >= :minPaidAmount) 
-            AND (:maxPaidAmount IS NULL OR i.paidAmount <= :maxPaidAmount) 
-            AND (:minOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) >= :minOutstandingAmount) 
-            AND (:maxOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) <= :maxOutstandingAmount) 
+            WHERE i.hostelId = :hostelId
+            AND i.invoiceType != 'SETTLEMENT'
+            AND (:startDate IS NULL OR DATE(i.invoiceStartDate) >= DATE(:startDate))
+            AND (:customerIds IS NULL OR i.customerId IN :customerIds)
+            AND (:endDate IS NULL OR DATE(i.invoiceStartDate) <= DATE(:endDate))
+            AND (:paymentStatus IS NULL OR i.paymentStatus in (:paymentStatus))
+            AND (:invoiceModes IS NULL OR i.invoiceMode IN :invoiceModes)
+            AND (:invoiceTypes IS NULL OR i.invoiceType IN :invoiceTypes)
+            AND (:createdBy IS NULL OR i.createdBy IN :createdBy)
+            AND (:minPaidAmount IS NULL OR i.paidAmount >= :minPaidAmount)
+            AND (:maxPaidAmount IS NULL OR i.paidAmount <= :maxPaidAmount)
+            AND (:minOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) >= :minOutstandingAmount)
+            AND (:maxOutstandingAmount IS NULL OR (i.totalAmount - i.paidAmount) <= :maxOutstandingAmount)
             ORDER BY i.invoiceStartDate DESC
             """)
-    List<InvoicesV1> findInvoicesByFilters(@Param("hostelId") String hostelId, @Param("startDate") Date startDate, @Param("endDate") Date endDate, @Param("customerIds") List<String> customerId, @Param("paymentStatus") List<String> paymentStatus, @Param("invoiceModes") List<String> invoiceModes, @Param("invoiceTypes") List<String> invoiceTypes, @Param("createdBy") List<String> createdBy, @Param("minPaidAmount") Double minPaidAmount, @Param("maxPaidAmount") Double maxPaidAmount, @Param("minOutstandingAmount") Double minOutstandingAmount, @Param("maxOutstandingAmount") Double maxOutstandingAmount);
+    List<InvoicesV1> findInvoicesByFilters(@Param("hostelId") String hostelId,
+                                           @Param("startDate") Date startDate,
+                                           @Param("endDate") Date endDate,
+                                           @Param("customerIds") List<String> customerId,
+                                           @Param("paymentStatus") List<String> paymentStatus,
+                                           @Param("invoiceModes") List<String> invoiceModes,
+                                           @Param("invoiceTypes") List<String> invoiceTypes,
+                                           @Param("createdBy") List<String> createdBy,
+                                           @Param("minPaidAmount") Double minPaidAmount,
+                                           @Param("maxPaidAmount") Double maxPaidAmount,
+                                           @Param("minOutstandingAmount") Double minOutstandingAmount,
+                                           @Param("maxOutstandingAmount") Double maxOutstandingAmount
+    );
 
     @Query(value = """
             SELECT DISTINCT created_by
