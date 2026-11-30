@@ -3,6 +3,7 @@ package com.smartstay.smartstay.controllers;
 import com.smartstay.smartstay.payloads.expense.*;
 import com.smartstay.smartstay.services.ExpenseCategoryService;
 import com.smartstay.smartstay.services.ExpenseService;
+import com.smartstay.smartstay.services.ExpenseSubCategoryService;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
@@ -23,24 +24,44 @@ import org.springframework.web.multipart.MultipartFile;
 @SecurityRequirement(name = "Authorization")
 @CrossOrigin("*")
 public class ExpenseController {
+
+    @Autowired
+    private ExpenseService expenseService;
     @Autowired
     private ExpenseCategoryService expenseCategoryService;
     @Autowired
-    private ExpenseService expenseService;
+    private ExpenseSubCategoryService expenseSubCategoryService;
 
     @PostMapping("/category/{hostelId}")
-    public ResponseEntity<?> addExpenseCategory(@PathVariable("hostelId") String hostelId, @RequestBody(required = false) ExpenseCategory expenseCategory) {
+    public ResponseEntity<?> addExpenseCategory(@PathVariable("hostelId") String hostelId,
+                                                @RequestBody(required = false) ExpenseCategory expenseCategory) {
         return expenseCategoryService.createExpenseCategory(expenseCategory, hostelId);
     }
 
     @PutMapping("/category/{hostelId}/{categoryId}")
-    public ResponseEntity<?> updateExpenseCategory(@PathVariable("hostelId") String hostelId, @PathVariable("categoryId") String categoryId, @Valid @RequestBody UpdateExpenseCategory expenseCategory) {
+    public ResponseEntity<?> updateExpenseCategory(@PathVariable("hostelId") String hostelId,
+                                                   @PathVariable("categoryId") String categoryId,
+                                                   @Valid @RequestBody UpdateExpenseCategory expenseCategory) {
         return expenseCategoryService.updateExpenseCategory(hostelId, categoryId, expenseCategory);
     }
 
     @PutMapping("/subCategory/{hostelId}/{subCategoryId}")
-    public ResponseEntity<?> updateSubCategory(@PathVariable("hostelId") String hostelId,  @PathVariable("subCategoryId") String subCategoryId, @Valid @RequestBody UpdateSubCategory subCategory) {
+    public ResponseEntity<?> updateSubCategory(@PathVariable("hostelId") String hostelId,
+                                               @PathVariable("subCategoryId") String subCategoryId,
+                                               @Valid @RequestBody UpdateSubCategory subCategory) {
         return expenseCategoryService.updateExpenseSubCategory(hostelId, subCategoryId, subCategory);
+    }
+
+    @DeleteMapping("/category/{hostelId}/{categoryId}")
+    public ResponseEntity<?> deleteExpenseCategory(@PathVariable("hostelId") String hostelId,
+                                                   @PathVariable("categoryId") String categoryId) {
+        return expenseCategoryService.deleteExpenseCategory(hostelId, categoryId);
+    }
+
+    @DeleteMapping("/subCategory/{hostelId}/{subCategoryId}")
+    public ResponseEntity<?> deleteSubCategory(@PathVariable("hostelId") String hostelId,
+                                               @PathVariable("subCategoryId") String subCategoryId) {
+        return expenseSubCategoryService.deleteExpenseSubCategory(hostelId, subCategoryId);
     }
 
     @GetMapping("/category/{hostelId}")
@@ -136,5 +157,4 @@ public class ExpenseController {
                                            @Valid @RequestPart SettleExpensePayment payLoads) {
         return expenseService.settleExpense(expenseId, images, payLoads);
     }
-
 }

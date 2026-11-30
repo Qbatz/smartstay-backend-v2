@@ -87,6 +87,14 @@ public interface ExpensesRepository extends JpaRepository<ExpensesV1, String> {
     boolean existsByVendorIdIn(java.util.Collection<Integer> vendorIds);
 
     /**
+     * Existence checks used to guard expense category / sub category deletion.
+     * Matches any expense row, active or not.
+     */
+    boolean existsByHostelIdAndCategoryId(String hostelId, Long categoryId);
+
+    boolean existsByHostelIdAndSubCategoryId(String hostelId, Long subCategoryId);
+
+    /**
      * Month-wise expense aggregate for a vendor within a date range. Counts use mutually exclusive,
      * exhaustive buckets (they sum to totalExpenseCount):
      * fullPaid = paymentStatus 'Full' OR balance 0

@@ -15,8 +15,8 @@ import com.smartstay.smartstay.repositories.ExpenseCategoryRepository;
 import com.smartstay.smartstay.responses.expenses.ExpensesCategories;
 import com.smartstay.smartstay.responses.expenses.ExpensesSubCategories;
 import com.smartstay.smartstay.util.Utils;
-import jdk.jshell.execution.Util;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -39,10 +39,12 @@ public class ExpenseCategoryService {
     @Autowired
     private ExpenseCategoryRepository expensesCategoryRepository;
     @Autowired
-    private ExpenseSubCategoryService expenseSubCategory;
-
+    private ExpenseSubCategoryService expenseSubCategoryService;
     @Autowired
     private SubscriptionService subscriptionService;
+    @Autowired
+    @Lazy
+    private ExpenseService expenseService;
 
     public ResponseEntity<?> createExpenseCategory(ExpenseCategory category, String hostelId) {
 
@@ -109,7 +111,7 @@ public class ExpenseCategoryService {
             if (!Utils.checkNullOrEmpty(category.subCategory())) {
                 return new ResponseEntity<>(Utils.SUB_CATEGORY_NAME_REQUIRED, HttpStatus.BAD_REQUEST);
             }
-            if (expenseSubCategory.checkSubCategoryExist(hostelId, category.categoryId(), category.subCategory())) {
+            if (expenseSubCategoryService.checkSubCategoryExist(hostelId, category.categoryId(), category.subCategory())) {
                 return new ResponseEntity<>(Utils.SUB_CATEGORY_NAME_ALREADY_REGISTERED, HttpStatus.BAD_REQUEST);
             }
             else {
@@ -294,7 +296,64 @@ public class ExpenseCategoryService {
             return new ResponseEntity<>(Utils.SUBSCRIPTION_EXPIRED, HttpStatus.FORBIDDEN);
         }
 
-        return expenseSubCategory.updateSubCategry(hostelId, subCategoryId, subCategory);
+        return expenseSubCategoryService.updateSubCategry(hostelId, subCategoryId, subCategory);
+    }
+
+    public ResponseEntity<?> deleteExpenseCategory(String hostelId, String categoryId) {
+
+        String loggedInUserId = authentication.getName();
+
+        Users loggedInUser = usersService.findUserByUserId(loggedInUserId);
+        if (loggedInUser == null) {
+            return new ResponseEntity<>(Utils.UN_AUTHORIZED, HttpStatus.UNAUTHORIZED);
+        }
+
+        if (!Utils.checkNullOrEmpty(hostelId)) {
+            return new ResponseEntity<>(Utils.INVALID_HOSTEL_ID, HttpStatus.BAD_REQUEST);
+        }
+
+        if (!rolesService.checkPermission(loggedInUser.getRoleId(), Utils.MODULE_ID_EXPENSE, Utils.PERMISSION_DELETE)) {
+            return new ResponseEntity<>(Utils.ACCESS_RESTRICTED, HttpStatus.FORBIDDEN);
+        }
+
+        if (!userHostelService.checkHostelAccess(loggedInUser.getUserId(), hostelId)) {
+            return new ResponseEntity<>(Utils.RESTRICTED_HOSTEL_ACCESS, HttpStatus.FORBIDDEN);
+        }
+
+        if (!subscriptionService.validateSubscription(hostelId)) {
+            return new ResponseEntity<>(Utils.SUBSCRIPTION_EXPIRED, HttpStatus.FORBIDDEN);
+        }
+
+        Long catId;
+        try {
+            catId = Long.valueOf(categoryId);
+        }
+        catch (Exception e) {
+            return new ResponseEntity<>(Utils.INVALID_REQUEST, HttpStatus.BAD_REQUEST);
+        }
+
+        com.smartstay.smartstay.dao.ExpenseCategory expenseCategory = expensesCategoryRepository
+                .findById(catId)
+                .orElse(null);
+        if (expenseCategory == null) {
+            return new ResponseEntity<>(Utils.INVALID_CATEGORY_ID, HttpStatus.BAD_REQUEST);
+        }
+
+        if (!hostelId.equalsIgnoreCase(expenseCategory.getHostelId())) {
+            return new ResponseEntity<>(Utils.INVALID_REQUEST, HttpStatus.BAD_REQUEST);
+        }
+
+        if (expenseService.existsByHostelIdAndCategoryId(hostelId, catId)) {
+            return new ResponseEntity<>(Utils.EXPENSE_CATEGORY_IN_USE, HttpStatus.BAD_REQUEST);
+        }
+
+        // Sub categories are removed along with the category (cascade ALL + orphanRemoval).
+        expensesCategoryRepository.delete(expenseCategory);
+
+        usersService.addUserLog(hostelId, String.valueOf(catId), ActivitySource.EXPENSE_CATEGORY,
+                ActivitySourceType.DELETE, loggedInUser);
+
+        return new ResponseEntity<>(Utils.DELETED, HttpStatus.OK);
     }
 
     public com.smartstay.smartstay.dao.ExpenseCategory getExpenseCategoryById(Long id) {
