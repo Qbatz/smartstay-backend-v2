@@ -2352,7 +2352,9 @@ public class CustomersService {
         return new ResponseEntity<>(settlement, HttpStatus.OK);
     }
 
-    private FinalSettlement getFinalSettlementInfo(Customers customers, Date leavingDate, BookingsV1 bookingsV1, BillingDates currentMonthBillingDates) {
+    private FinalSettlement getFinalSettlementInfo(Customers customers, Date leavingDate, BookingsV1 bookingsV1,
+                                                   BillingDates currentMonthBillingDates) {
+
         boolean isAdvancePaid = false;
         double advancePaidAmount = 0.0;
         double bookingAmount = 0.0;
@@ -2456,7 +2458,8 @@ public class CustomersService {
 
         StayInfo stayInfo = bookingsService.getStayInfo(customers, bookingsV1, leavingDate);
         EBInfo ebInfo = electricityService.getEbInfoForSettlement(customers, customers.getHostelId(), leavingDate);
-        List<UnpaidInvoices> listUnpaidInvoices = invoiceService.getUnpaidInvoices(customers.getCustomerId(), customers.getHostelId(), leavingDate);
+        List<UnpaidInvoices> listUnpaidInvoices = invoiceService.getUnpaidInvoices(customers.getCustomerId(), customers.getHostelId(),
+                leavingDate);
         com.smartstay.smartstay.responses.settlement.UnpaidInvoices unpaidInvoicesInfo = invoiceService.getUnpaidInvoicesInfo(customers.getCustomerId(), customers.getHostelId(), leavingDate);
 //        RentInfo currentMonthRentInfo = getRentInfo(customers.getHostelId(), customers, leavingDate, bookingsV1.getRentAmount());
         RentInfo currentMonthRentInfo = getRentInfoForPostpaidHostels(customers, bookingsV1, leavingDate, currentMonthBillingDates);
@@ -2467,7 +2470,6 @@ public class CustomersService {
         if (advanceItems == null) {
             advanceItems = new AdvanceItems("Refundable Advance", InvoiceType.ADVANCE.name(), 0.0, 0.0, 0.0, null, null);
         }
-
 
         String label = null;
         double payableAmount = 0.0;
@@ -2566,7 +2568,10 @@ public class CustomersService {
     }
 
     private FinalSettlement getSettlementInfoForJoiningBased(Customers customers, Date leavingDate, BookingsV1 bookingsV1) {
-        BillingDates currentMonthBillingDates = hostelService.getJoiningBasedCurrentMonthBillingDate(customers.getJoiningDate(), customers.getHostelId(), leavingDate);
+
+        BillingDates currentMonthBillingDates = hostelService.getJoiningBasedCurrentMonthBillingDate(customers.getJoiningDate(),
+                customers.getHostelId(), leavingDate);
+
         boolean isAdvancePaid = false;
         double advancePaidAmount = invoiceService.invoicesPaidAmountByType(customers.getCustomerId(), InvoiceType.ADVANCE.name());
         double bookingAmount = invoiceService.invoicesPaidAmountByType(customers.getCustomerId(), InvoiceType.BOOKING.name());
@@ -2576,7 +2581,8 @@ public class CustomersService {
 //        InvoicesV1 advanceInvoice = invoiceService.getAdvanceInvoiceDetails(customers.getCustomerId(), customers.getHostelId());
         InvoicesV1 bookingInvoice = invoiceService.getBookingInvoice(customers.getCustomerId(), customers.getHostelId());
 
-        List<InvoicesV1> listAllAdvanceInvoices = invoiceService.getAllAdvanceInvoiceDetails(customers.getCustomerId(), customers.getHostelId());
+        List<InvoicesV1> listAllAdvanceInvoices = invoiceService.getAllAdvanceInvoiceDetails(customers.getCustomerId(),
+                customers.getHostelId());
         InvoicesV1 advanceInvoice1 = null;
 
 
@@ -2691,7 +2697,8 @@ public class CustomersService {
 
         StayInfo stayInfo = bookingsService.getStayInfo(customers, bookingsV1, leavingDate);
         EBInfo ebInfo = electricityService.getEbInfoForSettlement(customers, customers.getHostelId(), leavingDate);
-        List<UnpaidInvoices> listUnpaidInvoices = invoiceService.getUnpaidInvoices(customers.getCustomerId(), customers.getHostelId(), leavingDate);
+        List<UnpaidInvoices> listUnpaidInvoices = invoiceService.getUnpaidInvoices(customers.getCustomerId(), customers.getHostelId(),
+                leavingDate);
         com.smartstay.smartstay.responses.settlement.UnpaidInvoices unpaidInvoicesInfo = invoiceService.getUnpaidInvoicesInfoForJoiningBased(customers.getCustomerId(), customers.getHostelId(), customers.getJoiningDate(), leavingDate);
         RentInfo currentMonthRentInfo = getRentInfo(customers.getHostelId(), customers, leavingDate, bookingsV1.getRentAmount());
 //        RentInfo currentMonthRentInfo = getRentInfoForJoiningBased(customers, bookingsV1, leavingDate, currentMonthBillingDates);
@@ -3689,7 +3696,10 @@ public class CustomersService {
         List<String> unpaidInvoiceIds = unpaidInvoices.stream().map(InvoicesV1::getInvoiceId).toList();
 
 
-        InvoicesV1 settlementInvoice = invoiceService.createSettlementInvoiceForFixedPrepaid(customers, customers.getHostelId(), totalAmountToBePaid, unpaidInvoiceIds, lisDeductions, amountToBePaidWithoutDeductions, leavingDate, users, isAdvancePaid, checkInDeductions);
+        InvoicesV1 settlementInvoice = invoiceService
+                .createSettlementInvoiceForFixedPrepaid(customers, customers.getHostelId(), totalAmountToBePaid,
+                        unpaidInvoiceIds, lisDeductions, amountToBePaidWithoutDeductions, leavingDate, users,
+                        isAdvancePaid, checkInDeductions);
 
         CustomerWallet cw = customers.getWallet();
         if (cw != null) {
@@ -3723,11 +3733,22 @@ public class CustomersService {
 
     }
 
-    private ResponseEntity<?> generateFinalSettlementForJoininBasedPrepaid(Customers customers, Date leavingDate, BookingsV1 bookingDetails, BillingDates currentMonthBillingDates, com.smartstay.smartstay.payloads.settlement.Settlement stml, Users users, boolean isFullRentCollected, Double customRent) {
+    private ResponseEntity<?> generateFinalSettlementForJoininBasedPrepaid(Customers customers, Date leavingDate,
+                                                                           BookingsV1 bookingDetails, BillingDates currentMonthBillingDates,
+                                                                           com.smartstay.smartstay.payloads.settlement.Settlement stml,
+                                                                           Users users, boolean isFullRentCollected, Double customRent) {
+
         FinalSettlement settlement = getSettlementInfoForJoiningBased(customers, leavingDate, bookingDetails);
 
-        List<InvoicesV1> currentMonthUnpaidInvoices = invoiceService.findAllCurrentMonthRentalInvoice(customers.getCustomerId(), customers.getHostelId(), currentMonthBillingDates.currentBillStartDate());
-        List<InvoicesV1> currentMonthUnPaid = currentMonthUnpaidInvoices.stream().filter(i -> i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PENDING.name()) || i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PARTIAL_PAYMENT.name())).toList();
+        List<InvoicesV1> currentMonthUnpaidInvoices = invoiceService
+                .findAllCurrentMonthRentalInvoice(customers.getCustomerId(), customers.getHostelId(),
+                        currentMonthBillingDates.currentBillStartDate());
+
+        List<InvoicesV1> currentMonthUnPaid = currentMonthUnpaidInvoices.stream()
+                .filter(i -> i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PENDING.name())
+                        || i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PARTIAL_PAYMENT.name()))
+                .toList();
+
         List<String> listUnpaidInvoices = new ArrayList<>();
         List<Settlement> deductions = stml.deductions();
         if (deductions == null) {
@@ -3853,7 +3874,9 @@ public class CustomersService {
 
         amountToBePaid = amountToBePaid - finalDiscount;
 
-        InvoicesV1 invoicesV1 = invoiceService.createSettlementInvoiceForPostpaid(customers, customers.getHostelId(), Math.round(amountToBePaid), listUnpaidInvoices, lisDeductions, amoutToBePaidWithoutDeductions, leavingDate, users, isAdvancePaid, checkInDeductions);
+        InvoicesV1 invoicesV1 = invoiceService.createSettlementInvoiceForPostpaid(customers, customers.getHostelId(),
+                Math.round(amountToBePaid), listUnpaidInvoices, lisDeductions, amoutToBePaidWithoutDeductions, leavingDate,
+                users, isAdvancePaid, checkInDeductions);
 
         SettlementItems settlementItems = settlementItemService.generateSettlementItems(customers.getCustomerId(), customers.getHostelId(), invoicesV1.getInvoiceId(), settlement, isFullRentCollected, customRent);
         CustomerWallet cw = customers.getWallet();
@@ -3878,7 +3901,11 @@ public class CustomersService {
         return new ResponseEntity<>(Utils.CREATED, HttpStatus.CREATED);
     }
 
-    private ResponseEntity<?> generateFinalSettlementForFixedPostpaid(Customers customers, Date leavingDate, BookingsV1 bookingDetails, BillingDates currentMonthBillingDates, com.smartstay.smartstay.payloads.settlement.Settlement stlm, Users users, boolean isFullRentCollected, double customRent) {
+    private ResponseEntity<?> generateFinalSettlementForFixedPostpaid(Customers customers, Date leavingDate,
+                                                                      BookingsV1 bookingDetails, BillingDates currentMonthBillingDates,
+                                                                      com.smartstay.smartstay.payloads.settlement.Settlement stlm,
+                                                                      Users users, boolean isFullRentCollected, double customRent) {
+
         FinalSettlement settlement = getFinalSettlementInfo(customers, leavingDate, bookingDetails, currentMonthBillingDates);
         List<String> listUnpaidInvoices = new ArrayList<>();
 
@@ -3995,8 +4022,9 @@ public class CustomersService {
             lisDeductions.addAll(deductions.stream().map(i -> new Deductions(i.item(), i.amount(), 0.0)).toList());
         }
 
-
-        InvoicesV1 invoicesV1 = invoiceService.createSettlementInvoiceForPostpaid(customers, customers.getHostelId(), Math.round(amountToBePaid), listUnpaidInvoices, lisDeductions, amoutToBePaidWithoutDeductions, leavingDate, users, isAdvancePaid, checkInDeductions);
+        InvoicesV1 invoicesV1 = invoiceService.createSettlementInvoiceForPostpaid(customers, customers.getHostelId(),
+                Math.round(amountToBePaid), listUnpaidInvoices, lisDeductions, amoutToBePaidWithoutDeductions, leavingDate,
+                users, isAdvancePaid, checkInDeductions);
 
         SettlementItems settlementItems = settlementItemService.generateSettlementItems(customers.getCustomerId(), customers.getHostelId(), invoicesV1.getInvoiceId(), settlement, isFullRentCollected, customRent);
         CustomerWallet cw = customers.getWallet();
@@ -4030,8 +4058,14 @@ public class CustomersService {
     }
 
 
-    public ResponseEntity<?> generateFinalSettlementForBedChange(Customers customers, BookingsV1 bookingsV1, BillingDates billingDates, CustomersBedHistory latestBed, com.smartstay.smartstay.payloads.settlement.Settlement stml, SettlementDetails settlementDetails, Users users, boolean isFullRentCollected, Double customRent) {
-        FinalSettlement settlement = getFinalSettlementInfoForBedChange(customers, bookingsV1, billingDates, settlementDetails.getLeavingDate());
+    public ResponseEntity<?> generateFinalSettlementForBedChange(Customers customers, BookingsV1 bookingsV1,
+                                                                 BillingDates billingDates, CustomersBedHistory latestBed,
+                                                                 com.smartstay.smartstay.payloads.settlement.Settlement stml,
+                                                                 SettlementDetails settlementDetails, Users users,
+                                                                 boolean isFullRentCollected, Double customRent) {
+
+        FinalSettlement settlement = getFinalSettlementInfoForBedChange(customers, bookingsV1, billingDates,
+                settlementDetails.getLeavingDate());
 
         List<String> listUnPaidIds = new ArrayList<>();
         List<InvoicesV1> listUnpaidInvoices = new ArrayList<>();
@@ -4098,14 +4132,11 @@ public class CustomersService {
                     item.setCancelledDate(settlementDetails.getLeavingDate());
                 }).toList();
 
-
-
                 if (cancellInvoices != null && !cancellInvoices.isEmpty()) {
                     invoiceService.cancelActiveInvoice(cancellInvoices);
                 }
             }
         }
-
 
         SettlementInfo info = settlement.settlementInfo();
         if (info != null) {
@@ -4142,7 +4173,6 @@ public class CustomersService {
             amountToBePaid = amountToBePaid + difference;
         }
 
-
         List<Deductions> lisDeductions = new ArrayList<>();
         if (deductions != null && !deductions.isEmpty()) {
             lisDeductions.addAll(deductions.stream().map(i -> new Deductions(i.item(), i.amount(), 0.0)).toList());
@@ -4158,7 +4188,11 @@ public class CustomersService {
                     return ci;
                 })
                 .toList();
-        InvoicesV1 invoicesV1 = invoiceService.createSettlementInvoice(customers, customers.getHostelId(), Math.round(amountToBePaid), unpaidInvoiceIds, lisDeductions, amoutToBePaidWithoutDeductions, settlementDetails.getLeavingDate(), users, checkInDeductions, cancelledInvoicesList);
+
+        InvoicesV1 invoicesV1 = invoiceService.createSettlementInvoice(customers, customers.getHostelId(),
+                Math.round(amountToBePaid), unpaidInvoiceIds, lisDeductions, amoutToBePaidWithoutDeductions,
+                settlementDetails.getLeavingDate(), users, checkInDeductions, cancelledInvoicesList);
+
 //        InvoicesV1 invoicesV1 = invoiceService.createSettlementInvoice(customers, customers.getHostelId(), Math.round(amountToBePaid), unpaidUpdated, listDeductions, totalAmountWithoutDeductions, settlementDetails.getLeavingDate(), users);
         SettlementItems settlementItems = settlementItemService.generateSettlementItems(customers.getCustomerId(), customers.getHostelId(), invoicesV1.getInvoiceId(), settlement, isFullRentCollected, customRent);
         CustomerWallet cw = customers.getWallet();

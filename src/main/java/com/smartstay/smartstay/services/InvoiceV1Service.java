@@ -1817,7 +1817,12 @@ public class InvoiceV1Service {
     }
 
     public List<InvoicesV1> listAllUnpaidInvoices(String customerId, String hostelId) {
-        return invoicesV1Repository.findByHostelIdAndCustomerIdAndPaymentStatusNotIgnoreCaseAndIsCancelledFalse(hostelId, customerId, PaymentStatus.PAID.name()).stream().filter(i -> !i.getInvoiceType().equalsIgnoreCase(InvoiceType.SETTLEMENT.name())).toList();
+        return invoicesV1Repository
+                .findByHostelIdAndCustomerIdAndPaymentStatusNotIgnoreCaseAndIsCancelledFalse
+                        (hostelId, customerId, PaymentStatus.PAID.name())
+                .stream()
+                .filter(i -> !i.getInvoiceType().equalsIgnoreCase(InvoiceType.SETTLEMENT.name()))
+                .toList();
     }
 
     List<InvoicesV1> listAllOldUnpaidInvoices(String customerId, String hostelId) {
@@ -2803,8 +2808,14 @@ public class InvoiceV1Service {
         return listCancelledInvoices;
     }
 
-    public InvoicesV1 createSettlementInvoice(Customers customers, String hostelId, double totalAmountToBePaid, List<InvoicesV1> unpaidInvoices, List<Deductions> listDeductions, Double totalAmountWithoutDeduction, Date leavingDate, Users users, List<Deductions> checkInDeductions, List<CancelledInvoice> cancelledInvoices) {
-        List<InvoicesV1> invoicesV1 = invoicesV1Repository.findByCustomerIdAndInvoiceType(customers.getCustomerId(), InvoiceType.SETTLEMENT.name());
+    public InvoicesV1 createSettlementInvoice(Customers customers, String hostelId, double totalAmountToBePaid,
+                                              List<InvoicesV1> unpaidInvoices, List<Deductions> listDeductions,
+                                              Double totalAmountWithoutDeduction, Date leavingDate, Users users,
+                                              List<Deductions> checkInDeductions, List<CancelledInvoice> cancelledInvoices) {
+
+        List<InvoicesV1> invoicesV1 = invoicesV1Repository.findByCustomerIdAndInvoiceType(customers.getCustomerId(),
+                InvoiceType.SETTLEMENT.name());
+
         List<Deductions> settlementDeductions = listDeductions;
         if (checkInDeductions != null) {
             settlementDeductions.addAll(checkInDeductions);
@@ -2812,6 +2823,7 @@ public class InvoiceV1Service {
         if (settlementDeductions == null) {
             settlementDeductions = new ArrayList<>();
         }
+
         if (!invoicesV1.isEmpty()) {
             InvoicesV1 settlementInvoice = invoicesV1.get(0);
 
@@ -5289,11 +5301,15 @@ public class InvoiceV1Service {
 
     @Deprecated
     public List<UnpaidInvoices> getUnpaidInvoices(String customerId, String hostelId, Date leavingDate) {
+
         BillingDates billingDates = hostelService.getCurrentBillStartAndEndDates(hostelId);
+
         List<String> invoicesTypes = new ArrayList<>();
         invoicesTypes.add(InvoiceType.RENT.name());
         invoicesTypes.add(InvoiceType.REASSIGN_RENT.name());
-        List<InvoicesV1> listOldInvoices = invoicesV1Repository.findOldMonthPendingInvoices(customerId, billingDates.currentBillStartDate(), invoicesTypes);
+
+        List<InvoicesV1> listOldInvoices = invoicesV1Repository
+                .findOldMonthPendingInvoices(customerId, billingDates.currentBillStartDate(), invoicesTypes);
 
         return listOldInvoices.stream().map(i -> new UnpaidInvoicesMapper().apply(i)).toList();
     }
@@ -5903,15 +5919,20 @@ public class InvoiceV1Service {
     //multipurpose - Rename
 
     @Deprecated
-    public InvoicesV1 createSettlementInvoiceForPostpaid(Customers customers, String hostelId, long round, List<String> listUnpaidInvoices, List<Deductions> deductions, double amoutToBePaidWithoutDeductions, Date leavingDate, Users users, boolean isAdvancePaid, List<Deductions> checkInDeductions) {
-        List<InvoicesV1> advanceInvoice = invoicesV1Repository.findAllAdvanceInvoices(customers.getCustomerId());;
+    public InvoicesV1 createSettlementInvoiceForPostpaid(Customers customers, String hostelId, long round,
+                                                         List<String> listUnpaidInvoices, List<Deductions> deductions,
+                                                         double amoutToBePaidWithoutDeductions, Date leavingDate, Users users,
+                                                         boolean isAdvancePaid, List<Deductions> checkInDeductions) {
+
+        List<InvoicesV1> advanceInvoice = invoicesV1Repository.findAllAdvanceInvoices(customers.getCustomerId());
 
         List<InvoicesV1> listInvoices = new ArrayList<>();
 
         if (advanceInvoice != null) {
             List<InvoicesV1> unpaidAdvanceInvoices = advanceInvoice
                     .stream()
-                    .filter(i -> i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PARTIAL_PAYMENT.name()) || i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PENDING.name()))
+                    .filter(i -> i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PARTIAL_PAYMENT.name())
+                            || i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PENDING.name()))
                     .toList();
             if (unpaidAdvanceInvoices != null) {
                 listInvoices.addAll(new ArrayList<>(unpaidAdvanceInvoices));
@@ -5928,11 +5949,25 @@ public class InvoiceV1Service {
             if (invoices != null) {
                 listInvoices.addAll(invoices);
             }
-
         }
+
         List<InvoicesV1> listOtherInvoices = invoicesV1Repository.findUnpaidOtherInvoices(customers.getCustomerId());
         if (listOtherInvoices != null) {
             listInvoices.addAll(listOtherInvoices);
+        }
+
+        Set<String> invoiceTypes = new HashSet<>();
+        invoiceTypes.add(InvoiceType.EB.name());
+
+        List<InvoicesV1> ebInvoices = invoicesV1Repository
+                .findAllByCustomerIdAndInvoiceTypeInAndIsCancelledFalse(customers.getCustomerId(), invoiceTypes);
+
+        if (ebInvoices != null && !ebInvoices.isEmpty()){
+            ebInvoices = ebInvoices.stream()
+                    .filter(i -> i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PARTIAL_PAYMENT.name())
+                            || i.getPaymentStatus().equalsIgnoreCase(PaymentStatus.PENDING.name()))
+                    .toList();
+            listInvoices.addAll(ebInvoices);
         }
 
         List<InvoicesV1> invoicesHasToBeCancelled = listInvoices.stream().map(i -> {
@@ -5943,10 +5978,14 @@ public class InvoiceV1Service {
 
         List<CancelledInvoice> cancelledInvoices = cancelActiveInvoice(invoicesHasToBeCancelled);
 
-        return createSettlementInvoice(customers, hostelId, round, listInvoices, deductions, amoutToBePaidWithoutDeductions, leavingDate, users, checkInDeductions, cancelledInvoices);
+        return createSettlementInvoice(customers, hostelId, round, listInvoices, deductions, amoutToBePaidWithoutDeductions,
+                leavingDate, users, checkInDeductions, cancelledInvoices);
     }
 
-    public InvoicesV1 createSettlementInvoiceForFixedPrepaid(Customers customers, String hostelId, double totalAmountToBePaid, List<String> listUnpaidInvoices, List<Deductions> lisDeductions, double amountToBePaidWithoutDeductions, Date leavingDate, Users users, boolean isAdvancePaid, List<Deductions> checkInDeductions) {
+    public InvoicesV1 createSettlementInvoiceForFixedPrepaid(Customers customers, String hostelId, double totalAmountToBePaid,
+                                                             List<String> listUnpaidInvoices, List<Deductions> lisDeductions,
+                                                             double amountToBePaidWithoutDeductions, Date leavingDate, Users users,
+                                                             boolean isAdvancePaid, List<Deductions> checkInDeductions) {
         List<InvoicesV1> advanceInvoice = null;
 
         List<InvoicesV1> listInvoices = new ArrayList<>();
