@@ -224,8 +224,9 @@ public class AssetsService {
         }
         if (request.productName() != null) asset.setProductName(request.productName());
         if (request.brandName() != null) asset.setBrandName(request.brandName());
-        if (request.serialNumber() != null) {
-            boolean serialNumberExists = assetsRepository.existsBySerialNumberAndIsDeletedFalseAndAssetIdNotAndHostelId(request.serialNumber(), assetId, hostelId);
+        if (request.serialNumber() != null && !request.serialNumber().isBlank()) {
+            boolean serialNumberExists = assetsRepository
+                    .existsBySerialNumberAndIsDeletedFalseAndAssetIdNotAndHostelId(request.serialNumber(), assetId, hostelId);
             if (serialNumberExists) {
                 return new ResponseEntity<>(Utils.SERIAL_NUMBER_ALREADY_EXISTS, HttpStatus.BAD_REQUEST);
             }
