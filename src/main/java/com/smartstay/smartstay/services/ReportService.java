@@ -286,13 +286,15 @@ public class ReportService {
     }
 
     public ResponseEntity<?> getInvoiceReportDetails(String hostelId, String search, List<String> paymentStatus,
-                                                     List<String> invoiceModes, List<String> invoiceTypes, List<String> createdBy, String period,
-                                                     Double minPaidAmount, Double maxPaidAmount, Double minOutstandingAmount,
-                                                     Double maxOutstandingAmount,
+                                                     List<String> invoiceModes, List<String> invoiceTypes, List<String> createdBy,
+                                                     String period, Double minPaidAmount, Double maxPaidAmount,
+                                                     Double minOutstandingAmount, Double maxOutstandingAmount,
                                                      String customStartDate, String customEndDate, int pageParams, int size) {
+
         if (!authentication.isAuthenticated()) {
             return new ResponseEntity<>(Utils.UN_AUTHORIZED, HttpStatus.UNAUTHORIZED);
         }
+
         String userId = authentication.getName();
         Users user = usersService.findUserByUserId(userId);
         if (user == null) {
@@ -305,13 +307,14 @@ public class ReportService {
 
         AtomicBoolean requestedAll = new AtomicBoolean(false);
         List<String> pStatus = null;
+
         if (paymentStatus != null) {
+
             paymentStatus.forEach(i -> {
                 if (i.equalsIgnoreCase("ALL")) {
                     requestedAll.set(true);
                 }
             });
-
 
             if (requestedAll.get()) {
                 pStatus = new ArrayList<>();
@@ -364,12 +367,14 @@ public class ReportService {
         List<InvoicesV1> invoices = invoiceV1Service.getInvoicesForReport(hostelId, startDate, endDate, search,
                 pStatus, invoiceModes, invoiceTypes, createdBy, minPaidAmount, maxPaidAmount,
                 minOutstandingAmount, maxOutstandingAmount);
+
         if (authentication.getSource().equalsIgnoreCase("web")) {
             Pageable pageableRequest = PageRequest.of(pageParams - 1, size);
 
             Page<InvoicesV1> pagedInvoices = invoiceV1Service.getInvoicesForReport(hostelId, startDate, endDate, search,
                     pStatus, invoiceModes, invoiceTypes, createdBy, minPaidAmount, maxPaidAmount,
                     minOutstandingAmount, maxOutstandingAmount, pageableRequest);
+
             return getInvoiceWebReport(invoices, pagedInvoices, options, startDate, endDate);
         }
         else {
@@ -381,8 +386,6 @@ public class ReportService {
                     createdBy, minPaidAmount, maxPaidAmount, minOutstandingAmount, maxOutstandingAmount,
                     invoiceDetails, options, pageParams-1, size);
         }
-
-
     }
 
     private ResponseEntity<?> getInvoiceWebReport(List<InvoicesV1> invoices, Page<InvoicesV1> pagedInvoices,

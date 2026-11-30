@@ -46,11 +46,9 @@ public class ReportController {
                                                      @RequestParam(value = "endDate", required = false) String endDate,
                                                      @RequestParam(value = "page", defaultValue = "1") int page,
                                                      @RequestParam(value = "size", defaultValue = "10") int size) {
-        return reportService.getInvoiceReportDetails(hostelId, search, paymentStatus, invoiceModes,
-                invoiceTypes,
-                createdBy, period, minPaidAmount, maxPaidAmount, minOutstandingAmount,
-                maxOutstandingAmount, startDate,
-                endDate, page, size);
+        return reportService.getInvoiceReportDetails(hostelId, search, paymentStatus, invoiceModes, invoiceTypes,
+                createdBy, period, minPaidAmount, maxPaidAmount, minOutstandingAmount, maxOutstandingAmount,
+                startDate, endDate, page, size);
     }
 
     @GetMapping("/transaction/{hostelId}")

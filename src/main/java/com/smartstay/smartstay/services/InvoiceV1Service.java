@@ -4626,7 +4626,11 @@ public class InvoiceV1Service {
         return users.stream().map(u -> new Object[]{u.getUserId(), u.getFirstName(), u.getLastName()}).collect(Collectors.toList());
     }
 
-    public List<InvoicesV1> getInvoicesForReport(String hostelId, Date startDate, Date endDate, String search, List<String> paymentStatus, List<String> invoiceModes, List<String> invoiceTypes, List<String> createdBy, Double minPaidAmount, Double maxPaidAmount, Double minOutstandingAmount, Double maxOutstandingAmount) {
+    public List<InvoicesV1> getInvoicesForReport(String hostelId, Date startDate, Date endDate, String search,
+                                                 List<String> paymentStatus, List<String> invoiceModes, List<String> invoiceTypes,
+                                                 List<String> createdBy, Double minPaidAmount, Double maxPaidAmount,
+                                                 Double minOutstandingAmount, Double maxOutstandingAmount) {
+
         Double minPaid = null;
         Double maxPaid = null;
         if (minPaidAmount != null && minPaidAmount != 0) {
@@ -4646,7 +4650,9 @@ public class InvoiceV1Service {
             }
 
         }
-        return invoicesV1Repository.findInvoicesByFilters(hostelId, startDate, endDate, customerIds, paymentStatus, invoiceModes, invoiceTypes, createdBy, minPaid, maxPaid, minOutstandingAmount, maxOutstandingAmount);
+
+        return invoicesV1Repository.findInvoicesByFilters(hostelId, startDate, endDate, customerIds, paymentStatus,
+                invoiceModes, invoiceTypes, createdBy, minPaid, maxPaid, minOutstandingAmount, maxOutstandingAmount);
     }
 
 
@@ -7321,7 +7327,11 @@ public class InvoiceV1Service {
         return new ResponseEntity<>(invoiceDiscount, HttpStatus.OK);
     }
 
-    public Page<InvoicesV1> getInvoicesForReport(String hostelId, Date startDate, Date endDate, String search, List<String> paymentStatus, List<String> invoiceModes, List<String> invoiceTypes, List<String> createdBy, Double minPaidAmount, Double maxPaidAmount, Double minOutstandingAmount, Double maxOutstandingAmount, Pageable pageableRequest) {
+    public Page<InvoicesV1> getInvoicesForReport(String hostelId, Date startDate, Date endDate, String search,
+                                                 List<String> paymentStatus, List<String> invoiceModes, List<String> invoiceTypes,
+                                                 List<String> createdBy, Double minPaidAmount, Double maxPaidAmount,
+                                                 Double minOutstandingAmount, Double maxOutstandingAmount,
+                                                 Pageable pageableRequest) {
 
         List<String> types = null;
         if (invoiceTypes != null) {
@@ -7346,7 +7356,9 @@ public class InvoiceV1Service {
 
         }
 
-        return invoicesV1Repository.findAllInvoicesByHostelIdForHostelId(hostelId, startDate, endDate, customerIds, types, createdBy, invoiceModes, paymentStatus, minPaidAmount, maxPaidAmount, minOutstandingAmount, maxOutstandingAmount, pageableRequest);
+        return invoicesV1Repository.findAllInvoicesByHostelIdForHostelId(hostelId, startDate, endDate, customerIds, types,
+                createdBy, invoiceModes, paymentStatus, minPaidAmount, maxPaidAmount, minOutstandingAmount, maxOutstandingAmount,
+                pageableRequest);
 
     }
 
